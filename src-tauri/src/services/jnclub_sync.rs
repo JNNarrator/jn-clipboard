@@ -1050,6 +1050,17 @@ pub fn start_sync_loop(app: AppHandle) {
             let configured = status(&app).map(|s| s.configured).unwrap_or(false);
             if configured {
                 if let Err(err) = sync_now(&app, SyncDirection::Both).await {
+                    // 登录过期时不要继续按 tick 空转：token 失效后每一轮
+                    // 都会是同一个 401，既无意义又在服务器上刷出成千上万条
+                    // 401（实测累积过一万四千条）。这里改成挂起，等用户重新
+                    // 登录时由 `nudge` 唤醒。
+                    if matches!(err, AppError::Auth(_)) {
+                        crate::logger::log(
+                            "jnclub sync: 登录已过期，已暂停自动同步，请在设置页重新登录",
+                        );
+                        signal.notified().await;
+                        continue;
+                    }
                     crate::logger::log(&format!("jnclub sync tick failed: {err}"));
                 }
             }
