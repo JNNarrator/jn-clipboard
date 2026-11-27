@@ -1,9 +1,17 @@
 /*
  * Embed mode: this page is the iframe tab inside JNClub (`?embed=1`).
- * The host shell already draws the window, so everything that would be a second
- * window chrome is removed here. Functional controls (search, filters, sync,
- * settings) stay — they are what the tab is for.
+ *
+ * The host shell already draws the window, the tab bar and the page header, so
+ * this file removes everything that would be a second window chrome, and
+ * flattens the surfaces that would otherwise read as "another app": the nested
+ * window shadow, the rounded shell, its own backdrop blur.
+ *
+ * Functional controls (search, filters, sync, settings) stay — they are what
+ * the tab is for. Colours come from `theme-bridge.ts`; this file only decides
+ * what is *shaped* like a window and what is not.
  */
+
+/* --- Window-level chrome the shell already provides --- */
 html.embed-mode .brand-mark,
 html.embed-mode .mac-traffic-lights,
 html.embed-mode .header-pin-btn,
@@ -12,7 +20,7 @@ html.embed-mode .header-drag-region {
   display: none !important;
 }
 
-/* The shell owns the outer surface: no nested window shadow / rounding. */
+/* --- The shell owns the outer surface: no nested window, no second blur --- */
 html.embed-mode #root,
 html.embed-mode .app-container {
   border-radius: 0 !important;
@@ -20,4 +28,41 @@ html.embed-mode .app-container {
   clip-path: none !important;
   box-shadow: none !important;
   border: none !important;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  height: 100% !important;
+}
+
+html.embed-mode,
+html.embed-mode body {
+  background: transparent !important;
+  height: 100%;
+  overflow: hidden;
+}
+
+/*
+ * --- Toolbar: join the shell's page instead of being a floating bar ---
+ * JNClub's content area is a flat surface with hairline separators; a toolbar
+ * with its own background reads as a second header right under the shell's.
+ */
+html.embed-mode .app-container > header {
+  background: transparent !important;
+  border-bottom: 1px solid var(--line-soft) !important;
+  box-shadow: none !important;
+}
+
+/* --- Cards/rows: match JNClub's flatter glass instead of drop-shadowed cards --- */
+html.embed-mode .history-item:not(.selected) {
+  box-shadow: none !important;
+}
+
+/* --- Scrollbars: the shell uses overlay-style thin bars --- */
+html.embed-mode ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+html.embed-mode ::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
 }

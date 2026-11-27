@@ -5,6 +5,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { applyNativePalette, applyThemeClasses, normalizeThemeId } from "../config/themes";
 import { DEFAULT_THEME } from "../config/themes";
 import { ensureInstalledThemeStyle } from "../lib/themePackages";
+import { embeddedMode } from "../../web/embed";
 
 interface UseSettingsApplyOptions {
   theme: string;
@@ -46,9 +47,14 @@ export const useSettingsApply = ({
 
     const applyExplicitMode = (mode: "light" | "dark") => {
       if (disposed) return;
+      // Embedded in JNClub: the host owns the light/dark switch. This app's own
+      // `app.color_mode` (default "system" = the OS) would otherwise snap the
+      // iframe back a moment after load — e.g. a light OS inside a dark JNClub.
+      const locked = embeddedMode();
+      const effective = locked ?? mode;
       root.classList.remove("light-mode", "dark-mode");
       body.classList.remove("light-mode", "dark-mode");
-      if (mode === "dark") {
+      if (effective === "dark") {
         root.classList.add("dark-mode");
         body.classList.add("dark-mode");
       } else {
