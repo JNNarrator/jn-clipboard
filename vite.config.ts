@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const host = process.env.TAURI_DEV_HOST;
@@ -26,17 +26,26 @@ const WEB_ALIASES: Record<string, string> = {
 };
 
 /**
- * First-run settings, read from the Rust source at build time. The web backend
- * seeds IndexedDB from the same list `seed_defaults` writes, so a fresh browser
- * profile starts with the same theme, limits and capture rules as a fresh
- * install rather than with an empty settings map. Parsed here (not imported)
- * because `src-tauri` is not part of the frontend module graph.
+ * First-run settings, resolved at build time. The web backend seeds IndexedDB
+ * from the same list `seed_defaults` writes, so a fresh browser profile starts
+ * with the same theme, limits and capture rules as a fresh install rather than
+ * with an empty settings map.
+ *
+ * Source of truth is `src/web/default-settings.json`, generated from the Rust
+ * `seed_defaults` / CHANGED_DEFAULTS block by `npm run gen:defaults`. Parsing
+ * the Rust file directly still works (it is the fallback below), but the web
+ * mirror vendored into JNClub has no `src-tauri`, so that directory must build
+ * from the JSON alone.
  */
 const defaultSettingsPlugin = () => ({
   name: "tiez-default-settings",
   resolveId: (id: string) => (id === "virtual:tiez-defaults" ? "\0virtual:tiez-defaults" : null),
   load: (id: string) => {
     if (id !== "\0virtual:tiez-defaults") return null;
+    const jsonPath = fileURLToPath(new URL("./src/web/default-settings.json", import.meta.url));
+    if (existsSync(jsonPath)) {
+      return `export default ${readFileSync(jsonPath, "utf8").trim()};`;
+    }
     const rust = readFileSync(
       fileURLToPath(new URL("./src-tauri/src/database.rs", import.meta.url)),
       "utf8",

@@ -63,7 +63,7 @@
 | :--- | :--- | :--- |
 | **macOS** | 10.13 及以上，Apple Silicon 或 Intel | `.dmg` / `.app` |
 | **Windows** | Windows 10 及以上，x64 | `.exe` 安装器、`.msi`，或便携版 `.zip` |
-| **浏览器** | 任意现代浏览器，可作为 PWA 安装 | [jiangnan.88933.vip/clipboard](https://jiangnan.88933.vip/clipboard/) |
+| **浏览器** | 任意现代浏览器，作为 JNClub 左侧的「剪贴板」标签页打开 | [jiangnan.88933.vip/jnclub](https://jiangnan.88933.vip/jnclub/) → 剪贴板 |
 
 [**前往 Releases 下载最新版本 →**](https://github.com/JNNarrator/jn-clipboard/releases)
 

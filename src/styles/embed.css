@@ -1,0 +1,23 @@
+/*
+ * Embed mode: this page is the iframe tab inside JNClub (`?embed=1`).
+ * The host shell already draws the window, so everything that would be a second
+ * window chrome is removed here. Functional controls (search, filters, sync,
+ * settings) stay — they are what the tab is for.
+ */
+html.embed-mode .brand-mark,
+html.embed-mode .mac-traffic-lights,
+html.embed-mode .header-pin-btn,
+html.embed-mode .windows-close-btn,
+html.embed-mode .header-drag-region {
+  display: none !important;
+}
+
+/* The shell owns the outer surface: no nested window shadow / rounding. */
+html.embed-mode #root,
+html.embed-mode .app-container {
+  border-radius: 0 !important;
+  -webkit-clip-path: none !important;
+  clip-path: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}

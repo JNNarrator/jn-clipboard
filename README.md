@@ -69,7 +69,7 @@ copy on the desktop, paste on the phone — usually before you've switched apps.
 | :--- | :--- | :--- |
 | **macOS** | 10.13 or newer, Apple Silicon or Intel | `.dmg` / `.app` |
 | **Windows** | 10 or newer, x64 | `.exe` installer, `.msi`, or a portable `.zip` |
-| **Browser** | Any current browser; installable as a PWA | [jiangnan.88933.vip/clipboard](https://jiangnan.88933.vip/clipboard/) |
+| **Browser** | Any current browser — opens as the **剪贴板** tab inside JNClub | [jiangnan.88933.vip/jnclub](https://jiangnan.88933.vip/jnclub/) → 剪贴板 |
 
 [**Download the latest release →**](https://github.com/JNNarrator/jn-clipboard/releases)
 
@@ -181,6 +181,8 @@ npm run tauri:dev     # desktop app, hot reload
 npm run tauri:build   # desktop bundle
 npm run build         # desktop UI only        -> dist/web
 npm run build:pwa     # browser build          -> dist/pwa (base path /clipboard/)
+npm run build:jnclub  # browser build embedded in JNClub -> dist/pwa (base /jnclub/clipboard-app/)
+npm run gen:defaults  # rust seed_defaults -> src/web/default-settings.json (needed by the JNClub mirror)
 ```
 
 Checks:

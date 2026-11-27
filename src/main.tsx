@@ -6,7 +6,10 @@ import "./styles/themes/load";
 import "./styles/platform-windows.css";
 import "./styles/platform-macos.css";
 import "./styles/components/pin-sticker.css";
+import "./styles/embed.css";
 import { installBrowserAcceleratorBlocker } from "./shared/lib/blockBrowserAccelerators";
+import { applyEmbedBootstrap, isEmbedded } from "./web/embed";
+import { installThemeBridge } from "./web/theme-bridge";
 import ErrorBoundary from "./shared/components/ErrorBoundary";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -39,6 +42,12 @@ if (isMacPlatform) {
   document.body.classList.add("platform-windows");
 }
 
+// `?embed=1`: this page is the iframe tab inside JNClub. Do it before render so
+// the first frame already has the host's light/dark mode (no flash), and start
+// listening for token updates from the shell.
+applyEmbedBootstrap();
+installThemeBridge();
+
 const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement);
 root.render(
   <React.StrictMode>
@@ -66,7 +75,9 @@ if (!isCompactPreview && !isPinSticker && isTauriRuntime()) {
 // Web build only: install the offline shell and ask the browser not to evict
 // the history under storage pressure. Guarded by a compile-time flag so the
 // desktop bundle never pulls the service worker in.
-if (__WEB_TARGET__) {
+// Embedded in JNClub: the shell already owns a service worker on this origin.
+// A second one nested under it only serves stale bundles after a deploy.
+if (__WEB_TARGET__ && !isEmbedded()) {
   void import("./web/pwa")
     .then(({ registerServiceWorker, requestPersistentStorage }) => {
       registerServiceWorker();
